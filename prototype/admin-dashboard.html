@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>管理后台 - 聚好吃</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: #F5EFE7;
+            min-height: 100vh;
+        }
+
+        /* 顶部导航栏 */
+        .navbar {
+            background: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .navbar-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2D2D2D;
+        }
+
+        .logout-btn {
+            color: #FF6B35;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border: 1px solid #FF6B35;
+            border-radius: 8px;
+        }
+
+        /* 欢迎区域 */
+        .welcome-section {
+            background: white;
+            margin: 16px;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .welcome-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2D2D2D;
+            margin-bottom: 8px;
+        }
+
+        .welcome-subtitle {
+            font-size: 14px;
+            color: #999;
+        }
+
+        /* 功能卡片容器 */
+        .menu-grid {
+            padding: 0 16px 16px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .menu-card:active {
+            transform: scale(0.95);
+        }
+
+        .menu-card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            transform: translateY(-4px);
+        }
+
+        .menu-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .menu-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2D2D2D;
+            margin-bottom: 8px;
+        }
+
+        .menu-desc {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 统计卡片 */
+        .stats-section {
+            padding: 0 16px 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .stats-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2D2D2D;
+            margin-bottom: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 16px 8px;
+            background: #F5EFE7;
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #FF6B35;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* 动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-section,
+        .menu-card,
+        .stats-card {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .menu-card:nth-child(1) { animation-delay: 0.1s; opacity: 0; }
+        .menu-card:nth-child(2) { animation-delay: 0.2s; opacity: 0; }
+        .menu-card:nth-child(3) { animation-delay: 0.3s; opacity: 0; }
+        .menu-card:nth-child(4) { animation-delay: 0.4s; opacity: 0; }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="navbar">
+        <div class="navbar-title">🍴 管理后台</div>
+        <div class="logout-btn" onclick="logout()">登出</div>
+    </div>
+
+    <!-- 欢迎区域 -->
+    <div class="welcome-section">
+        <div class="welcome-title">欢迎，管理员 👋</div>
+        <div class="welcome-subtitle">今天是个好日子，适合准备美食</div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-section">
+        <div class="stats-card">
+            <div class="stats-title">📊 数据概览</div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">总菜品</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">分类</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">156</div>
+                    <div class="stat-label">总选择</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 功能菜单 -->
+    <div class="menu-grid">
+        <div class="menu-card" onclick="alert('即将跳转到分类管理页面')">
+            <div class="menu-icon">📋</div>
+            <div class="menu-title">分类管理</div>
+            <div class="menu-desc">管理菜品分类</div>
+        </div>
+
+        <div class="menu-card" onclick="window.location.href='admin-dishes.html'">
+            <div class="menu-icon">🍽️</div>
+            <div class="menu-title">菜品管理</div>
+            <div class="menu-desc">添加编辑菜品</div>
+        </div>
+
+        <div class="menu-card" onclick="alert('即将跳转到数据统计页面')">
+            <div class="menu-icon">📊</div>
+            <div class="menu-title">数据统计</div>
+            <div class="menu-desc">查看选择统计</div>
+        </div>
+
+        <div class="menu-card" onclick="window.location.href='index.html'">
+            <div class="menu-icon">👁️</div>
+            <div class="menu-title">前台预览</div>
+            <div class="menu-desc">查看用户界面</div>
+        </div>
+    </div>
+
+    <script>
+        function logout() {
+            if (confirm('确定要登出吗？')) {
+                alert('已登出');
+                window.location.href = 'admin-login.html';
+            }
+        }
+    </script>
+</body>
+</html>

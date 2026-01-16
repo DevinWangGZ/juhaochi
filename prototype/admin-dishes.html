@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>菜品管理 - 聚好吃</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: #F5EFE7;
+            min-height: 100vh;
+            padding-bottom: 20px;
+        }
+
+        /* 顶部导航栏 */
+        .navbar {
+            background: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: #2D2D2D;
+        }
+
+        .navbar-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2D2D2D;
+        }
+
+        .add-btn {
+            background: #2D2D2D;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* 筛选栏 */
+        .filter-bar {
+            background: white;
+            padding: 12px 16px;
+            margin: 16px 16px 0;
+            border-radius: 12px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .filter-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid #E8DFD6;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: #2D2D2D;
+            color: white;
+            border-color: #2D2D2D;
+        }
+
+        /* 菜品列表 */
+        .dish-list {
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .dish-item {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .dish-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            background: #E8DFD6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            flex-shrink: 0;
+        }
+
+        .dish-info {
+            flex: 1;
+        }
+
+        .dish-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2D2D2D;
+            margin-bottom: 4px;
+        }
+
+        .dish-meta {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .dish-category {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #F5EFE7;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .dish-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .edit-btn {
+            background: #2D2D2D;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #FFE5DD;
+            color: #FF6B35;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-text {
+            font-size: 16px;
+            color: #999;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2D2D2D;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #E8DFD6;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            border-color: #2D2D2D;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .upload-area {
+            border: 2px dashed #E8DFD6;
+            border-radius: 8px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-area:hover {
+            border-color: #2D2D2D;
+            background: #F5EFE7;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #2D2D2D;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #E8DFD6;
+            color: #666;
+        }
+
+        .modal-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="navbar">
+        <div class="navbar-left">
+            <div class="back-btn" onclick="window.location.href='admin-dashboard.html'">←</div>
+            <div class="navbar-title">菜品管理</div>
+        </div>
+        <button class="add-btn" onclick="showAddModal()">+ 添加菜品</button>
+    </div>
+
+    <!-- 筛选栏 -->
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterCategory(this, 'all')">全部</button>
+        <button class="filter-btn" onclick="filterCategory(this, 'meat')">🥩 荤菜</button>
+        <button class="filter-btn" onclick="filterCategory(this, 'veg')">🥗 素菜</button>
+        <button class="filter-btn" onclick="filterCategory(this, 'dessert')">🍰 甜品</button>
+    </div>
+
+    <!-- 菜品列表 -->
+    <div class="dish-list" id="dishList">
+        <div class="dish-item" data-category="meat">
+            <div class="dish-image">🥩</div>
+            <div class="dish-info">
+                <div class="dish-name">红烧肉</div>
+                <div class="dish-meta">
+                    <span class="dish-category">荤菜</span> • 查看 23 次
+                </div>
+                <div class="dish-actions">
+                    <button class="action-btn edit-btn" onclick="editDish(this)">编辑</button>
+                    <button class="action-btn delete-btn" onclick="deleteDish(this)">删除</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="dish-item" data-category="meat">
+            <div class="dish-image">🍗</div>
+            <div class="dish-info">
+                <div class="dish-name">宫保鸡丁</div>
+                <div class="dish-meta">
+                    <span class="dish-category">荤菜</span> • 查看 18 次
+                </div>
+                <div class="dish-actions">
+                    <button class="action-btn edit-btn" onclick="editDish(this)">编辑</button>
+                    <button class="action-btn delete-btn" onclick="deleteDish(this)">删除</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="dish-item" data-category="veg">
+            <div class="dish-image">🥬</div>
+            <div class="dish-info">
+                <div class="dish-name">清炒时蔬</div>
+                <div class="dish-meta">
+                    <span class="dish-category">素菜</span> • 查看 15 次
+                </div>
+                <div class="dish-actions">
+                    <button class="action-btn edit-btn" onclick="editDish(this)">编辑</button>
+                    <button class="action-btn delete-btn" onclick="deleteDish(this)">删除</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="dish-item" data-category="dessert">
+            <div class="dish-image">🍮</div>
+            <div class="dish-info">
+                <div class="dish-name">提拉米苏</div>
+                <div class="dish-meta">
+                    <span class="dish-category">甜品</span> • 查看 32 次
+                </div>
+                <div class="dish-actions">
+                    <button class="action-btn edit-btn" onclick="editDish(this)">编辑</button>
+                    <button class="action-btn delete-btn" onclick="deleteDish(this)">删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/编辑菜品模态框 -->
+    <div class="modal" id="dishModal">
+        <div class="modal-content">
+            <div class="modal-title" id="modalTitle">添加菜品</div>
+            
+            <div class="form-group">
+                <label class="form-label">菜品图片</label>
+                <div class="upload-area">
+                    <div class="upload-icon">📷</div>
+                    <div>点击上传图片</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">菜品名称</label>
+                <input type="text" class="form-input" placeholder="请输入菜品名称" id="dishName">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">所属分类</label>
+                <select class="form-select" id="dishCategory">
+                    <option value="meat">荤菜</option>
+                    <option value="veg">素菜</option>
+                    <option value="dessert">甜品</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">菜品描述</label>
+                <textarea class="form-textarea" placeholder="请输入菜品描述" id="dishDesc"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button class="modal-btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="modal-btn btn-primary" onclick="saveDish()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function filterCategory(btn, category) {
+            // 更新按钮状态
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            // 筛选菜品
+            const items = document.querySelectorAll('.dish-item');
+            items.forEach(item => {
+                if (category === 'all' || item.dataset.category === category) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function showAddModal() {
+            document.getElementById('modalTitle').textContent = '添加菜品';
+            document.getElementById('dishModal').classList.add('show');
+        }
+
+        function editDish(btn) {
+            document.getElementById('modalTitle').textContent = '编辑菜品';
+            const dishItem = btn.closest('.dish-item');
+            const name = dishItem.querySelector('.dish-name').textContent;
+            document.getElementById('dishName').value = name;
+            document.getElementById('dishModal').classList.add('show');
+        }
+
+        function deleteDish(btn) {
+            if (confirm('确定要删除这道菜品吗？')) {
+                const dishItem = btn.closest('.dish-item');
+                dishItem.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => {
+                    dishItem.remove();
+                }, 300);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('dishModal').classList.remove('show');
+        }
+
+        function saveDish() {
+            const name = document.getElementById('dishName').value;
+            if (!name) {
+                alert('请输入菜品名称');
+                return;
+            }
+            alert('保存成功！');
+            closeModal();
+        }
+
+        // 点击模态框外部关闭
+        document.getElementById('dishModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

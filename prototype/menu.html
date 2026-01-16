@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>菜单 - 聚好吃</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: #F5EFE7;
+            min-height: 100vh;
+            padding-bottom: 130px;
+        }
+
+        /* 顶部导航栏 */
+        .navbar {
+            background: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        .home-icon {
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .search-icon {
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .navbar-title {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 600;
+            color: #2D2D2D;
+            text-align: center;
+        }
+
+        .more-icon {
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* 店铺信息 */
+        .store-info {
+            background: white;
+            padding: 12px 16px;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        .store-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2D2D2D;
+            margin-bottom: 4px;
+        }
+
+        .store-notice {
+            font-size: 12px;
+            color: #FF6B35;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* 主要内容区 */
+        .main-content {
+            display: flex;
+            height: calc(100vh - 180px);
+        }
+
+        /* 左侧分类导航 */
+        .category-sidebar {
+            width: 90px;
+            background: #F5EFE7;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .category-sidebar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-tab {
+            padding: 16px 8px;
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            background: #F5EFE7;
+        }
+
+        .category-tab.active {
+            background: white;
+            color: #8B4513;
+            font-weight: 600;
+        }
+
+        .category-tab.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 20px;
+            background: #8B4513;
+            border-radius: 0 2px 2px 0;
+        }
+
+        /* 右侧菜品列表 */
+        .menu-content {
+            flex: 1;
+            background: white;
+            overflow-y: auto;
+            padding: 12px 0;
+        }
+
+        .menu-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .menu-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2D2D2D;
+            background: #F9F9F9;
+        }
+
+        /* 菜品项目（横向布局） */
+        .dish-item {
+            display: flex;
+            padding: 12px 16px;
+            gap: 12px;
+            border-bottom: 1px solid #F5F5F5;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .dish-item:active {
+            background: #F9F9F9;
+        }
+
+        .dish-image {
+            width: 90px;
+            height: 90px;
+            border-radius: 8px;
+            background: #E8DFD6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            flex-shrink: 0;
+        }
+
+        .dish-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .dish-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2D2D2D;
+            margin-bottom: 4px;
+        }
+
+        .dish-desc {
+            font-size: 12px;
+            color: #999;
+            line-height: 1.4;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .dish-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+
+        .dish-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #FF6B35;
+        }
+
+        .dish-add-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #FF6B35;
+            color: white;
+            border: none;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dish-add-btn:active {
+            transform: scale(0.9);
+        }
+
+        .dish-item.selected .dish-add-btn {
+            background: #2D2D2D;
+        }
+
+        /* 底部浮动栏 */
+        .bottom-cart {
+            position: fixed;
+            bottom: 60px;
+            left: 0;
+            right: 0;
+            background: #2D2D2D;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 99;
+            transform: translateY(150px);
+            transition: transform 0.3s ease;
+        }
+
+        .bottom-cart.show {
+            transform: translateY(0);
+        }
+
+        .cart-icon {
+            width: 44px;
+            height: 44px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            position: relative;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #FF6B35;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-info {
+            flex: 1;
+            margin-left: 12px;
+        }
+
+        .cart-count {
+            font-size: 14px;
+        }
+
+        .cart-count span {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .cart-btn {
+            background: white;
+            color: #2D2D2D;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+        }
+
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #F0F0F0;
+            display: flex;
+            padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+            z-index: 1000;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #999;
+        }
+
+        .nav-item.active {
+            color: #8B4513;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="navbar">
+        <div class="home-icon" onclick="window.location.href='home.html'">🏠</div>
+        <div class="search-icon">🔍</div>
+        <div class="navbar-title">聚好吃菜单</div>
+        <div class="more-icon">⋯</div>
+    </div>
+
+    <!-- 店铺信息 -->
+    <div class="store-info">
+        <div class="store-name">⭐ 温馨家庭厨房</div>
+        <div class="store-notice">💡 提示：请选择您想在聚会时吃的菜品</div>
+    </div>
+
+    <!-- 主要内容区 -->
+    <div class="main-content">
+        <!-- 左侧分类 -->
+        <div class="category-sidebar">
+            <div class="category-tab active" onclick="switchCategory(this, 'all')">全部</div>
+            <div class="category-tab" onclick="switchCategory(this, 'meat')">荤菜</div>
+            <div class="category-tab" onclick="switchCategory(this, 'veg')">素菜</div>
+            <div class="category-tab" onclick="switchCategory(this, 'soup')">汤品</div>
+            <div class="category-tab" onclick="switchCategory(this, 'staple')">主食</div>
+            <div class="category-tab" onclick="switchCategory(this, 'dessert')">甜品</div>
+            <div class="category-tab" onclick="switchCategory(this, 'drink')">饮品</div>
+        </div>
+
+        <!-- 右侧菜品列表 -->
+        <div class="menu-content" id="menuContent">
+            <!-- 荤菜区 -->
+            <div class="menu-section" data-category="meat">
+                <div class="section-title">荤菜</div>
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🥩</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">红烧肉</div>
+                            <div class="dish-desc">精选五花肉，红烧入味，肥而不腻，入口即化</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">推荐</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🍗</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">宫保鸡丁</div>
+                            <div class="dish-desc">川菜经典，鸡肉鲜嫩，花生酥脆，酸甜微辣</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">人气</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🐟</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">清蒸鲈鱼</div>
+                            <div class="dish-desc">新鲜鲈鱼，清蒸原味，鲜嫩滑口，营养健康</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">健康</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🦐</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">白灼虾</div>
+                            <div class="dish-desc">新鲜大虾，白灼烹饪，鲜甜Q弹，营养丰富</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">推荐</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 素菜区 -->
+            <div class="menu-section" data-category="veg">
+                <div class="section-title">素菜</div>
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🥬</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">清炒时蔬</div>
+                            <div class="dish-desc">新鲜蔬菜，清炒保留原味，营养健康</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">健康</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🥔</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">酸辣土豆丝</div>
+                            <div class="dish-desc">土豆切丝，酸辣可口，清爽开胃</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">人气</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🍄</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">香菇青菜</div>
+                            <div class="dish-desc">香菇青菜，营养搭配，鲜香可口</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">推荐</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 汤品区 -->
+            <div class="menu-section" data-category="soup">
+                <div class="section-title">汤品</div>
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🍲</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">番茄蛋花汤</div>
+                            <div class="dish-desc">番茄鸡蛋，清淡鲜美，开胃暖心</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">人气</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🥣</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">玉米排骨汤</div>
+                            <div class="dish-desc">排骨玉米慢炖，汤鲜味美，营养滋补</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">推荐</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主食区 -->
+            <div class="menu-section" data-category="staple">
+                <div class="section-title">主食</div>
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🍚</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">米饭</div>
+                            <div class="dish-desc">东北大米，粒粒分明，香软可口</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">必选</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🥟</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">手工水饺</div>
+                            <div class="dish-desc">手工制作，皮薄馅大，鲜美多汁</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">人气</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 甜品区 -->
+            <div class="menu-section" data-category="dessert">
+                <div class="section-title">甜品</div>
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🍮</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">提拉米苏</div>
+                            <div class="dish-desc">意式经典甜品，甜而不腻，入口即化</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">推荐</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🍰</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">水果蛋糕</div>
+                            <div class="dish-desc">新鲜水果，奶油细腻，清爽不腻</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">人气</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 饮品区 -->
+            <div class="menu-section" data-category="drink">
+                <div class="section-title">饮品</div>
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🥤</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">鲜榨果汁</div>
+                            <div class="dish-desc">新鲜水果现榨，健康营养，清爽解渴</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">健康</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dish-item">
+                    <div class="dish-image" onclick="window.location.href='dish-detail.html'">🍵</div>
+                    <div class="dish-info" onclick="window.location.href='dish-detail.html'">
+                        <div>
+                            <div class="dish-name">柠檬茶</div>
+                            <div class="dish-desc">清新柠檬，茶香四溢，酸甜适中</div>
+                        </div>
+                        <div class="dish-footer">
+                            <div class="dish-price">推荐</div>
+                            <button class="dish-add-btn" onclick="event.stopPropagation(); toggleDish(this)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部购物车 -->
+    <div class="bottom-cart" id="bottomCart">
+        <div class="cart-icon">
+            🛒
+            <div class="cart-badge" id="cartBadge">0</div>
+        </div>
+        <div class="cart-info">
+            <div class="cart-count">已选 <span id="cartCount">0</span> 道菜</div>
+        </div>
+        <button class="cart-btn" onclick="window.location.href='selection.html'">查看清单</button>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <div class="bottom-nav">
+        <a href="home.html" class="nav-item">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">首页</div>
+        </a>
+        <a href="menu.html" class="nav-item active">
+            <div class="nav-icon">📋</div>
+            <div class="nav-label">菜单</div>
+        </a>
+        <a href="orders.html" class="nav-item">
+            <div class="nav-icon">📝</div>
+            <div class="nav-label">订单</div>
+        </a>
+        <a href="profile.html" class="nav-item">
+            <div class="nav-icon">👤</div>
+            <div class="nav-label">我的</div>
+        </a>
+    </div>
+
+    <script>
+        let selectedCount = 0;
+
+        function switchCategory(tab, category) {
+            // 更新标签状态
+            document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+
+            // 筛选显示
+            const sections = document.querySelectorAll('.menu-section');
+            sections.forEach(section => {
+                if (category === 'all' || section.dataset.category === category) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+        }
+
+        function toggleDish(btn) {
+            const item = btn.closest('.dish-item');
+            item.classList.toggle('selected');
+            
+            if (item.classList.contains('selected')) {
+                btn.textContent = '✓';
+                selectedCount++;
+            } else {
+                btn.textContent = '+';
+                selectedCount--;
+            }
+
+            updateCart();
+        }
+
+        function updateCart() {
+            const cart = document.getElementById('bottomCart');
+            const badge = document.getElementById('cartBadge');
+            const count = document.getElementById('cartCount');
+
+            badge.textContent = selectedCount;
+            count.textContent = selectedCount;
+
+            if (selectedCount > 0) {
+                cart.classList.add('show');
+            } else {
+                cart.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>

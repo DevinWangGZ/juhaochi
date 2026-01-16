@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的 - 聚好吃</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: #F5EFE7;
+            min-height: 100vh;
+            padding-bottom: 70px;
+        }
+
+        /* 顶部用户信息区 */
+        .user-header {
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            padding: 24px 16px 40px;
+            color: white;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .user-stats {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .settings-icon {
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* 统计卡片 */
+        .stats-card {
+            margin: -20px 16px 16px;
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .stat-item {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #8B4513;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 内容区域 */
+        .content {
+            padding: 0 16px;
+        }
+
+        /* 区块标题 */
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2D2D2D;
+            margin: 20px 0 12px;
+        }
+
+        /* 菜品历史 */
+        .dish-history {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: background 0.2s;
+        }
+
+        .history-item:active {
+            background: #F9F9F9;
+        }
+
+        .history-icon {
+            font-size: 40px;
+            flex-shrink: 0;
+        }
+
+        .history-info {
+            flex: 1;
+        }
+
+        .history-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2D2D2D;
+            margin-bottom: 4px;
+        }
+
+        .history-meta {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .history-count {
+            font-size: 13px;
+            color: #8B4513;
+            font-weight: 600;
+        }
+
+        /* 留言板 */
+        .message-board {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .message-item {
+            padding: 12px;
+            background: #F9F9F9;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .message-author {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2D2D2D;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .message-content {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .add-message-btn {
+            width: 100%;
+            padding: 12px;
+            background: #8B4513;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* 功能列表 */
+        .menu-list {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #F5F5F5;
+            transition: background 0.2s;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:active {
+            background: #F9F9F9;
+        }
+
+        .menu-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: #F5EFE7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 12px;
+        }
+
+        .menu-info {
+            flex: 1;
+        }
+
+        .menu-title {
+            font-size: 15px;
+            color: #2D2D2D;
+            margin-bottom: 2px;
+        }
+
+        .menu-desc {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .menu-arrow {
+            font-size: 16px;
+            color: #CCC;
+        }
+
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #F0F0F0;
+            display: flex;
+            padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+            z-index: 1000;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #999;
+        }
+
+        .nav-item.active {
+            color: #8B4513;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+        }
+
+        /* 动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats-card,
+        .dish-history,
+        .message-board,
+        .menu-list {
+            animation: fadeInUp 0.4s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部用户信息区 -->
+    <div class="user-header">
+        <div class="user-info">
+            <div class="user-avatar">👨‍🍳</div>
+            <div class="user-details">
+                <div class="user-name">美食家小王</div>
+                <div class="user-stats">参加了 8 次聚会 • 品尝了 56 道菜</div>
+            </div>
+            <div class="settings-icon">⚙️</div>
+        </div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-card">
+        <div class="stat-item">
+            <div class="stat-value">8</div>
+            <div class="stat-label">参与聚会</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">56</div>
+            <div class="stat-label">品尝菜品</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">12</div>
+            <div class="stat-label">我的最爱</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">23</div>
+            <div class="stat-label">留言数</div>
+        </div>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="content">
+        <!-- 常点菜品 -->
+        <div class="section-title">🔥 我常点的菜</div>
+        <div class="dish-history">
+            <div class="history-item">
+                <div class="history-icon">🥩</div>
+                <div class="history-info">
+                    <div class="history-name">红烧肉</div>
+                    <div class="history-meta">上次点：2026年1月1日</div>
+                </div>
+                <div class="history-count">点过 5 次</div>
+            </div>
+
+            <div class="history-item">
+                <div class="history-icon">🍗</div>
+                <div class="history-info">
+                    <div class="history-name">宫保鸡丁</div>
+                    <div class="history-meta">上次点：2025年12月25日</div>
+                </div>
+                <div class="history-count">点过 4 次</div>
+            </div>
+
+            <div class="history-item">
+                <div class="history-icon">🐟</div>
+                <div class="history-info">
+                    <div class="history-name">清蒸鲈鱼</div>
+                    <div class="history-meta">上次点：2025年12月15日</div>
+                </div>
+                <div class="history-count">点过 4 次</div>
+            </div>
+
+            <div class="history-item">
+                <div class="history-icon">🍮</div>
+                <div class="history-info">
+                    <div class="history-name">提拉米苏</div>
+                    <div class="history-meta">上次点：2026年1月1日</div>
+                </div>
+                <div class="history-count">点过 3 次</div>
+            </div>
+        </div>
+
+        <!-- 留言板 -->
+        <div class="section-title">💬 我的留言</div>
+        <div class="message-board">
+            <div class="message-item">
+                <div class="message-header">
+                    <div class="message-author">我</div>
+                    <div class="message-time">2天前</div>
+                </div>
+                <div class="message-content">今天的红烧肉做得太好吃了！肥而不腻，入口即化，强烈推荐！👍</div>
+            </div>
+
+            <div class="message-item">
+                <div class="message-header">
+                    <div class="message-author">我</div>
+                    <div class="message-time">1周前</div>
+                </div>
+                <div class="message-content">这次聚会的菜品搭配很棒，荤素搭配合理，大家都吃得很开心😊</div>
+            </div>
+
+            <button class="add-message-btn" onclick="alert('留言功能开发中')">
+                <span>✍️</span>
+                <span>写留言</span>
+            </button>
+        </div>
+
+        <!-- 功能菜单 -->
+        <div class="menu-list">
+            <div class="menu-item" onclick="window.location.href='menu.html'">
+                <div class="menu-icon">❤️</div>
+                <div class="menu-info">
+                    <div class="menu-title">我的收藏</div>
+                    <div class="menu-desc">查看收藏的菜品</div>
+                </div>
+                <div class="menu-arrow">›</div>
+            </div>
+
+            <div class="menu-item" onclick="alert('功能开发中')">
+                <div class="menu-icon">🏆</div>
+                <div class="menu-info">
+                    <div class="menu-title">美食成就</div>
+                    <div class="menu-desc">查看你的美食成就</div>
+                </div>
+                <div class="menu-arrow">›</div>
+            </div>
+
+            <div class="menu-item" onclick="window.location.href='admin-login.html'">
+                <div class="menu-icon">🔧</div>
+                <div class="menu-info">
+                    <div class="menu-title">管理后台</div>
+                    <div class="menu-desc">菜品管理（需登录）</div>
+                </div>
+                <div class="menu-arrow">›</div>
+            </div>
+        </div>
+
+        <div class="menu-list">
+            <div class="menu-item" onclick="alert('关于我们')">
+                <div class="menu-icon">ℹ️</div>
+                <div class="menu-info">
+                    <div class="menu-title">关于我们</div>
+                </div>
+                <div class="menu-arrow">›</div>
+            </div>
+
+            <div class="menu-item" onclick="alert('设置')">
+                <div class="menu-icon">⚙️</div>
+                <div class="menu-info">
+                    <div class="menu-title">设置</div>
+                </div>
+                <div class="menu-arrow">›</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <div class="bottom-nav">
+        <a href="home.html" class="nav-item">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">首页</div>
+        </a>
+        <a href="menu.html" class="nav-item">
+            <div class="nav-icon">📋</div>
+            <div class="nav-label">菜单</div>
+        </a>
+        <a href="orders.html" class="nav-item">
+            <div class="nav-icon">📝</div>
+            <div class="nav-label">订单</div>
+        </a>
+        <a href="profile.html" class="nav-item active">
+            <div class="nav-icon">👤</div>
+            <div class="nav-label">我的</div>
+        </a>
+    </div>
+</body>
+</html>

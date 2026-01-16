@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的选择 - 聚好吃</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: #F5EFE7;
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+
+        /* 顶部导航栏 */
+        .navbar {
+            background: #F5EFE7;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .navbar-left {
+            width: 80px;
+        }
+
+        .back-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: #2D2D2D;
+        }
+
+        .navbar-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2D2D2D;
+            flex: 1;
+            text-align: center;
+        }
+
+        .navbar-right {
+            width: 80px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .share-btn {
+            font-size: 16px;
+            color: #FF6B35;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* 统计信息 */
+        .summary {
+            padding: 20px 16px;
+            text-align: center;
+        }
+
+        .summary-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2D2D2D;
+        }
+
+        .summary-title span {
+            color: #FF6B35;
+            font-size: 32px;
+        }
+
+        /* 容器 */
+        .container {
+            padding: 0 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 分类区块 */
+        .category-section {
+            margin-bottom: 24px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 12px 12px 0 0;
+            cursor: pointer;
+        }
+
+        .category-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2D2D2D;
+        }
+
+        .category-count {
+            font-size: 14px;
+            color: #999;
+        }
+
+        /* 菜品列表 */
+        .dish-list {
+            background: white;
+            border-radius: 0 0 12px 12px;
+            overflow: hidden;
+        }
+
+        .dish-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-top: 1px solid #F5EFE7;
+            gap: 12px;
+        }
+
+        .dish-item-image {
+            width: 64px;
+            height: 64px;
+            border-radius: 8px;
+            background: #E8DFD6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .dish-item-info {
+            flex: 1;
+        }
+
+        .dish-item-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2D2D2D;
+            margin-bottom: 4px;
+        }
+
+        .dish-item-desc {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .dish-item-remove {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #FFE5DD;
+            color: #FF6B35;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dish-item-remove:active {
+            transform: scale(0.9);
+            background: #FF6B35;
+            color: white;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-text {
+            font-size: 16px;
+            color: #999;
+            margin-bottom: 24px;
+        }
+
+        .empty-btn {
+            background: #2D2D2D;
+            color: white;
+            padding: 12px 32px;
+            border-radius: 24px;
+            display: inline-block;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        /* 底部按钮 */
+        .bottom-actions {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 16px;
+            background: #F5EFE7;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .confirm-btn {
+            background: #2D2D2D;
+            color: white;
+            width: 100%;
+            max-width: 568px;
+            margin: 0 auto;
+            padding: 16px;
+            border-radius: 24px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: block;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .confirm-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .category-section {
+            animation: fadeInUp 0.4s ease forwards;
+        }
+
+        .dish-item-remove-animation {
+            animation: fadeOut 0.3s ease forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="navbar">
+        <div class="navbar-left">
+            <div class="back-btn" onclick="window.history.back()">←</div>
+        </div>
+        <div class="navbar-title">我的选择</div>
+        <div class="navbar-right">
+            <div class="share-btn">分享</div>
+        </div>
+    </div>
+
+    <!-- 统计信息 -->
+    <div class="summary">
+        <div class="summary-title">已选择 <span id="totalCount">5</span> 道菜</div>
+    </div>
+
+    <!-- 容器 -->
+    <div class="container" id="container">
+        <!-- 荤菜分类 -->
+        <div class="category-section">
+            <div class="category-header">
+                <div class="category-title">🥩 荤菜</div>
+                <div class="category-count">(3)</div>
+            </div>
+            <div class="dish-list">
+                <div class="dish-item">
+                    <div class="dish-item-image">🥩</div>
+                    <div class="dish-item-info">
+                        <div class="dish-item-name">红烧肉</div>
+                        <div class="dish-item-desc">肥而不腻，入口即化</div>
+                    </div>
+                    <div class="dish-item-remove" onclick="removeDish(this)">×</div>
+                </div>
+                <div class="dish-item">
+                    <div class="dish-item-image">🍗</div>
+                    <div class="dish-item-info">
+                        <div class="dish-item-name">宫保鸡丁</div>
+                        <div class="dish-item-desc">川菜经典，酸甜微辣</div>
+                    </div>
+                    <div class="dish-item-remove" onclick="removeDish(this)">×</div>
+                </div>
+                <div class="dish-item">
+                    <div class="dish-item-image">🐟</div>
+                    <div class="dish-item-info">
+                        <div class="dish-item-name">清蒸鲈鱼</div>
+                        <div class="dish-item-desc">鲜嫩滑口，原汁原味</div>
+                    </div>
+                    <div class="dish-item-remove" onclick="removeDish(this)">×</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 素菜分类 -->
+        <div class="category-section">
+            <div class="category-header">
+                <div class="category-title">🥗 素菜</div>
+                <div class="category-count">(1)</div>
+            </div>
+            <div class="dish-list">
+                <div class="dish-item">
+                    <div class="dish-item-image">🥬</div>
+                    <div class="dish-item-info">
+                        <div class="dish-item-name">清炒时蔬</div>
+                        <div class="dish-item-desc">新鲜蔬菜，健康营养</div>
+                    </div>
+                    <div class="dish-item-remove" onclick="removeDish(this)">×</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 甜品分类 -->
+        <div class="category-section">
+            <div class="category-header">
+                <div class="category-title">🍰 甜品</div>
+                <div class="category-count">(1)</div>
+            </div>
+            <div class="dish-list">
+                <div class="dish-item">
+                    <div class="dish-item-image">🍮</div>
+                    <div class="dish-item-info">
+                        <div class="dish-item-name">提拉米苏</div>
+                        <div class="dish-item-desc">意式经典，甜而不腻</div>
+                    </div>
+                    <div class="dish-item-remove" onclick="removeDish(this)">×</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部按钮 -->
+    <div class="bottom-actions">
+        <button class="confirm-btn" onclick="confirmSelection()">确认选择</button>
+    </div>
+
+    <script>
+        let totalCount = 5;
+
+        function removeDish(btn) {
+            const dishItem = btn.closest('.dish-item');
+            dishItem.classList.add('dish-item-remove-animation');
+            
+            setTimeout(() => {
+                dishItem.remove();
+                totalCount--;
+                updateCount();
+                checkEmpty();
+            }, 300);
+        }
+
+        function updateCount() {
+            document.getElementById('totalCount').textContent = totalCount;
+            
+            // 更新每个分类的数量
+            document.querySelectorAll('.category-section').forEach(section => {
+                const count = section.querySelectorAll('.dish-item').length;
+                const countEl = section.querySelector('.category-count');
+                if (countEl) {
+                    countEl.textContent = `(${count})`;
+                }
+                
+                // 如果分类下没有菜品了，隐藏整个分类
+                if (count === 0) {
+                    section.style.display = 'none';
+                }
+            });
+        }
+
+        function checkEmpty() {
+            if (totalCount === 0) {
+                const container = document.getElementById('container');
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🍽️</div>
+                        <div class="empty-text">还没有选择任何菜品</div>
+                        <a href="index.html" class="empty-btn">去选择菜品</a>
+                    </div>
+                `;
+                
+                // 隐藏底部按钮
+                document.querySelector('.bottom-actions').style.display = 'none';
+            }
+        }
+
+        function confirmSelection() {
+            alert('选择已确认！主人会根据您的选择准备美食 😊');
+            // 这里可以跳转到确认页面或提交数据
+        }
+    </script>
+</body>
+</html>
