@@ -4,10 +4,10 @@
  * 菜单页 - 左侧分类导航 + 右侧菜品列表
  */
 
-import { FC, useState, useEffect, useRef } from 'react';
+import { FC, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
-import { Button, Toast } from 'antd-mobile';
+import { Toast } from 'antd-mobile';
 import { SearchOutline, MoreOutline } from 'antd-mobile-icons';
 import { useCategories } from '@/hooks/useCategories';
 import { useDishes } from '@/hooks/useDishes';

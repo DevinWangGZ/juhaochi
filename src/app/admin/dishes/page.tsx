@@ -156,7 +156,7 @@ const AdminDishesPage: FC = () => {
                   }
                   description={
                     <div className="flex items-center gap-2">
-                      <Tag color={dish.status === 'active' ? 'success' : 'default'} size="small">
+                      <Tag color={dish.status === 'active' ? 'success' : 'default'}>
                         {dish.status === 'active' ? '上架' : '下架'}
                       </Tag>
                       <span className="text-xs text-gray-500">{dish.category?.name}</span>

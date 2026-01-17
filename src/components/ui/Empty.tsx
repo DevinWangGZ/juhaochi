@@ -14,7 +14,7 @@ interface EmptyProps {
   className?: string;
 }
 
-export const Empty: FC<EmptyProps> = ({ description = '暂无数据', image, className }) => {
+export const Empty: FC<EmptyProps> = ({ description = '暂无数据', image: _image, className }) => {
   return (
     <div className={cn('flex items-center justify-center py-12', className)}>
       <AntEmpty description={description} imageStyle={{ width: 120 }} />

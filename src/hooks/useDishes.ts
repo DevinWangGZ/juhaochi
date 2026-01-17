@@ -11,7 +11,7 @@ import { Dish, ApiResponse, DishQueryParams } from '@/types';
  */
 export const useDishes = (params?: DishQueryParams) => {
   return useQuery({
-    queryKey: QUERY_KEYS.DISHES(params),
+    queryKey: QUERY_KEYS.DISHES(params as Record<string, unknown> | undefined),
     queryFn: async () => {
       const queryParams = new URLSearchParams();
 

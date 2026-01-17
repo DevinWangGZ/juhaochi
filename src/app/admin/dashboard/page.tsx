@@ -11,7 +11,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useAdminStore } from '@/stores/adminStore';
 import { API_ENDPOINTS } from '@/constants';
 import { Loading } from '@/components/ui/Loading';
-import { ErrorMessage } from '@/components/ui/ErrorMessage';
 
 const AdminDashboardPage: FC = () => {
   const router = useRouter();
@@ -157,7 +156,7 @@ const AdminDashboardPage: FC = () => {
                 <h3 className="mb-3 text-base font-semibold">热门菜品 Top 5</h3>
                 <Card style={{ borderRadius: '12px' }}>
                   <List>
-                    {selectionStats.mostPopularDishes.slice(0, 5).map((item, index) => (
+                    {selectionStats.mostPopularDishes.slice(0, 5).map((item: { dish?: { id?: string; name?: string }; count: number }, index: number) => (
                       <List.Item
                         key={item.dish?.id}
                         prefix={

@@ -13,17 +13,35 @@ echo ""
 # 检查前置条件
 # ============================================
 echo "🔍 检查前置条件..."
-if ! command -v node &> /dev/null; then
+
+# 检查 Node.js
+if command -v node >/dev/null 2>&1 || [ -f /usr/bin/node ] || [ -f /usr/local/bin/node ]; then
+    NODE_VERSION=$(node -v 2>/dev/null || echo "unknown")
+    echo "✅ Node.js: $NODE_VERSION"
+else
     echo "❌ Node.js 未安装，请先完成阶段一"
     exit 1
 fi
 
-if ! command -v pnpm &> /dev/null; then
+# 检查 pnpm
+if command -v pnpm >/dev/null 2>&1 || [ -f "$HOME/.local/share/pnpm/pnpm" ]; then
+    PNPM_VERSION=$(pnpm -v 2>/dev/null || echo "unknown")
+    echo "✅ pnpm: $PNPM_VERSION"
+    # 如果 pnpm 在非标准路径，添加到 PATH
+    if [ -f "$HOME/.local/share/pnpm/pnpm" ]; then
+        export PNPM_HOME="$HOME/.local/share/pnpm"
+        export PATH="$PNPM_HOME:$PATH"
+    fi
+else
     echo "❌ pnpm 未安装，请先完成阶段一"
     exit 1
 fi
 
-if ! command -v pm2 &> /dev/null; then
+# 检查 PM2
+if command -v pm2 >/dev/null 2>&1 || [ -f /usr/local/bin/pm2 ]; then
+    PM2_VERSION=$(pm2 -v 2>/dev/null || echo "unknown")
+    echo "✅ PM2: $PM2_VERSION"
+else
     echo "❌ PM2 未安装，请先完成阶段一"
     exit 1
 fi

@@ -19,7 +19,7 @@ const updateGatheringSchema = z.object({
 
 // GET - 获取单个聚餐计划
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: { id: string } }
 ): Promise<NextResponse> {
   try {
@@ -221,7 +221,7 @@ export async function PUT(
 
 // DELETE - 删除聚餐计划
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: { id: string } }
 ): Promise<NextResponse> {
   try {

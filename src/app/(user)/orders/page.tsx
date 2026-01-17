@@ -18,7 +18,7 @@ const OrdersPage: FC = () => {
   const [activeTab, setActiveTab] = useState<string>('all');
 
   // 获取真实的聚餐计划数据
-  const { data: gatherings, isLoading, error } = useGatherings(userId);
+  const { data: gatherings, isLoading, error } = useGatherings(userId || undefined);
 
   // 过滤聚餐计划
   const filteredGatherings = (gatherings || []).filter((gathering) => {
@@ -125,7 +125,9 @@ const OrdersPage: FC = () => {
                         <Button
                           size="small"
                           fill="outline"
-                          onClick={() => Toast.show({ content: '查看详情功能开发中' })}
+                          onClick={() => {
+                            Toast.show({ content: '查看详情功能开发中' });
+                          }}
                           style={{ flex: 1 }}
                         >
                           查看详情
@@ -147,7 +149,9 @@ const OrdersPage: FC = () => {
                         <Button
                           size="small"
                           fill="outline"
-                          onClick={() => Toast.show({ content: '查看详情功能开发中' })}
+                          onClick={() => {
+                            Toast.show({ content: '查看详情功能开发中' });
+                          }}
                           style={{ flex: 1 }}
                         >
                           查看详情
@@ -155,7 +159,9 @@ const OrdersPage: FC = () => {
                         <Button
                           size="small"
                           fill="outline"
-                          onClick={() => Toast.show({ content: '查看留言功能开发中' })}
+                          onClick={() => {
+                            Toast.show({ content: '查看留言功能开发中' });
+                          }}
                           style={{ flex: 1 }}
                         >
                           查看留言

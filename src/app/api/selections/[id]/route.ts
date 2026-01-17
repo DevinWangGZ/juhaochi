@@ -18,7 +18,7 @@ interface RouteParams {
 
 // GET - 获取单个选择记录
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: RouteParams
 ): Promise<NextResponse> {
   try {
@@ -164,7 +164,7 @@ export async function PUT(
 
 // DELETE - 删除选择记录
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: RouteParams
 ): Promise<NextResponse> {
   try {

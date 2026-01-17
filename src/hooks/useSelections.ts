@@ -12,7 +12,7 @@ import { Toast } from 'antd-mobile';
  */
 export const useSelections = (params?: SelectionQueryParams) => {
   return useQuery({
-    queryKey: QUERY_KEYS.SELECTIONS(params),
+    queryKey: QUERY_KEYS.SELECTIONS(params as Record<string, unknown> | undefined),
     queryFn: async () => {
       const queryParams = new URLSearchParams();
 
@@ -78,7 +78,7 @@ export const useCreateSelection = () => {
 
       return result.data;
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       Toast.show({ icon: 'success', content: '添加成功' });
       // 刷新相关查询
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MY_SELECTIONS(variables.userId) });

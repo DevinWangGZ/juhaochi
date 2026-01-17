@@ -18,7 +18,7 @@ interface RouteParams {
 
 // GET - 获取单个菜品
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: RouteParams
 ): Promise<NextResponse> {
   try {
@@ -179,7 +179,7 @@ export async function PUT(
 
 // DELETE - 删除菜品（管理员）
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: RouteParams
 ): Promise<NextResponse> {
   try {

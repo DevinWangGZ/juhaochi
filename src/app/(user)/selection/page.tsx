@@ -76,11 +76,30 @@ const SelectionPage: FC = () => {
 
     const grouped: SelectionsByCategory = {};
     selections.forEach((selection) => {
-      const categoryName = selection.dish?.category?.name || '其他';
+      // 跳过没有 dish 数据的记录
+      if (!selection.dish) return;
+      
+      const categoryName = selection.dish.category?.name || '其他';
       if (!grouped[categoryName]) {
         grouped[categoryName] = [];
       }
-      grouped[categoryName].push(selection);
+      grouped[categoryName].push({
+        id: selection.id,
+        quantity: selection.quantity,
+        note: selection.note ?? undefined,
+        dish: {
+          id: selection.dish.id,
+          name: selection.dish.name,
+          image: selection.dish.image,
+          description: selection.dish.description ?? undefined,
+          category: selection.dish.category
+            ? {
+                name: selection.dish.category.name,
+                icon: selection.dish.category.icon ?? undefined,
+              }
+            : undefined,
+        },
+      });
     });
 
     return grouped;

@@ -6,7 +6,7 @@
 
 import { FC } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Toast } from 'antd-mobile';
+import { Toast } from 'antd-mobile';
 import { useUserStore } from '@/stores/userStore';
 
 interface HistoryDish {
